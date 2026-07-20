@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Little Lemon - All Reservations</title>
+</head>
+<body>
+<h1>All Reservations</h1>
+<pre id="json-output"></pre>
+
+<script>
+fetch('/reservations/')
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById('json-output').textContent = JSON.stringify(data, null, 2);
+  });
+</script>
+</body>
+</html>

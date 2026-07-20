@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Little Lemon - Book a Table</title>
+</head>
+<body>
+    {% csrf_token %}
+    <form id="booking-form">
+      <!-- Field 1: First Name -->
+      <label>Name:</label>
+      <input type="text" id="first_name" name="first_name" placeholder="Your Name">
+
+      <!-- Field 2: Reservation Date (date picker) -->
+      <label>Reservation date:</label>
+      <input type="date" id="reservation_date" name="reservation_date">
+
+      <!-- Field 3: Reservation Slot (dropdown) -->
+      <label>Reservation time:</label>
+      <select id="reservation_slot" name="reservation_slot">
+        <option value="10">10 AM</option>
+        <option value="11">11 AM</option>
+        <option value="12">12 PM</option>
+        <option value="13">1 PM</option>
+        <option value="14">2 PM</option>
+        <option value="15">3 PM</option>
+        <option value="16">4 PM</option>
+        <option value="17">5 PM</option>
+        <option value="18">6 PM</option>
+        <option value="19">7 PM</option>
+        <option value="20">8 PM</option>
+      </select>
+
+      <button type="button" onclick="submitBooking()">Reserve</button>
+    </form>
+
+    <!-- Show bookings for selected date -->
+    <div id="bookings-list"></div>
+
+    <script>
+    // Auto-select today's date on page load
+    window.onload = function () {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('reservation_date').value = today;
+        fetchBookings(today);
+    };
+
+    // When date changes, refresh booking list
+    document.getElementById('reservation_date').addEventListener('change', function () {
+        fetchBookings(this.value);
+    });
+
+    // Fetch bookings for a date using Fetch API
+    function fetchBookings(date) {
+        fetch(`/bookings/?date=${date}`)
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById('bookings-list');
+                const select = document.getElementById('reservation_slot');
+
+                // Get already booked slots
+                const bookedSlots = data.map(b => b.fields.reservation_slot);
+
+                // Grey out booked slots in dropdown
+                Array.from(select.options).forEach(option => {
+                    if (bookedSlots.includes(parseInt(option.value))) {
+                        option.disabled = true;
+                        option.style.color = 'grey';
+                    } else {
+                        option.disabled = false;
+                        option.style.color = 'black';
+                    }
+                });
+
+                // Show bookings list
+                if (data.length === 0) {
+                    list.innerHTML = '<p>No Booking</p>';
+                } else {
+                    list.innerHTML = `<h3>Bookings For ${date}</h3>` +
+                        data.map(b =>
+                            `<p>${b.fields.first_name} - Slot ${b.fields.reservation_slot}</p>`
+                        ).join('');
+                }
+            });
+    }
+
+    // Submit booking
+    function submitBooking() {
+        const name = document.getElementById('first_name').value;
+        const date = document.getElementById('reservation_date').value;
+        const slot = document.getElementById('reservation_slot').value;
+
+        fetch('/book/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify({ first_name: name, reservation_date: date, reservation_slot: slot })
+        }).then(() => fetchBookings(date));
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        document.cookie.split(';').forEach(cookie => {
+            if (cookie.trim().startsWith(name + '='))
+                cookieValue = decodeURIComponent(cookie.trim().split('=')[1]);
+        });
+        return cookieValue;
+    }
+    </script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # Little Lemon Booking System
 
-Django + MySQL full-stack restaurant booking system for the Little Lemon website. Built as part of the Meta Full Stack Developer Coursera course.
+This is my Coursera "the full stack" course project. META organized this course.
+
+Django + MySQL full-stack restaurant booking system for the Little Lemon website.
 
 ## Tech Stack
 
@@ -12,7 +14,6 @@ Django + MySQL full-stack restaurant booking system for the Little Lemon website
 ## Setup
 
 ```bash
-cd littlelemon
 pipenv install
 pipenv shell
 ```
